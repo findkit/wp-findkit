@@ -1,8 +1,15 @@
 <?php
+if (!defined('ABSPATH')) {
+	exit();
+}
+
+$attributes = \Findkit\Utils::sanitize_block_attributes($attributes);
 $json = wp_json_encode($attributes);
-$placehoder = empty($attributes['inputPlaceholder'])
-	? 'Search...'
-	: $attributes['inputPlaceholder'];
+$placehoder =
+	empty($attributes['inputPlaceholder']) ||
+	!is_string($attributes['inputPlaceholder'])
+		? 'Search...'
+		: $attributes['inputPlaceholder'];
 
 // prettier...
 ?>
@@ -14,7 +21,7 @@ $placehoder = empty($attributes['inputPlaceholder'])
         <input
             class="wp-findkit-search-input"
             type="search"
-            placeholder=<?php echo esc_attr($placehoder); ?>
+            placeholder="<?php echo esc_attr($placehoder); ?>"
         />
     </div>
 
