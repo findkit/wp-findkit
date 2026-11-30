@@ -29,7 +29,7 @@ class RegisterBlocks
 				[
 					'globals' => [
 						'FINDKIT_SEARCH_BLOCK' => [
-							'publicToken' => \get_option('findkit_project_id'),
+							'publicToken' => Utils::get_public_token(),
 						],
 					],
 				]
@@ -50,7 +50,7 @@ class RegisterBlocks
 			[
 				'globals' => [
 					'FINDKIT_SEARCH_BLOCK' => [
-						'publicToken' => \get_option('findkit_project_id'),
+						'publicToken' => Utils::get_public_token(),
 					],
 				],
 			]

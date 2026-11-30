@@ -47,6 +47,20 @@ class GutenbergSidebar
 		\wp_enqueue_script('findkit-sidebar');
 	}
 
+	/**
+	 * Auth callback for the Findkit post meta. Only users who can edit the
+	 * post itself can edit its Findkit meta.
+	 *
+	 * @param mixed $allowed
+	 * @param mixed $meta_key
+	 * @param mixed $post_id
+	 * @param mixed $user_id
+	 */
+	function can_edit_post_meta($allowed, $meta_key, $post_id, $user_id): bool
+	{
+		return \user_can((int) $user_id, 'edit_post', (int) $post_id);
+	}
+
 	function __action_init()
 	{
 		$this->post_types = \apply_filters('findkit_sidebar_post_types', [
@@ -59,27 +73,21 @@ class GutenbergSidebar
 				'show_in_rest' => true,
 				'single' => true,
 				'type' => 'string',
-				'auth_callback' => function () {
-					return \current_user_can('edit_posts');
-				},
+				'auth_callback' => [$this, 'can_edit_post_meta'],
 			]);
 
 			\register_post_meta($type, '_findkit_content_no_highlight', [
 				'show_in_rest' => true,
 				'single' => true,
 				'type' => 'string',
-				'auth_callback' => function () {
-					return \current_user_can('edit_posts');
-				},
+				'auth_callback' => [$this, 'can_edit_post_meta'],
 			]);
 
 			\register_post_meta($type, '_findkit_show_in_search', [
 				'show_in_rest' => true,
 				'single' => true,
 				'type' => 'string',
-				'auth_callback' => function () {
-					return \current_user_can('edit_posts');
-				},
+				'auth_callback' => [$this, 'can_edit_post_meta'],
 			]);
 		}
 	}

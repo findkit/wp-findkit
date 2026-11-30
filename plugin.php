@@ -328,6 +328,19 @@ function findkit_search_groups(
 			);
 		}
 
+		if (is_string($public_token)) {
+			$public_token = trim($public_token);
+		}
+
+		// The region of the token is used in the hostname of the search
+		// endpoint. Never build the url from a malformed token.
+		if (!\Findkit\Utils::is_valid_public_token($public_token)) {
+			return findkit_handle_error(
+				'findkit_public_token_invalid',
+				'Findkit public token is not valid, cannot search'
+			);
+		}
+
 		$subdomain = 'search';
 		$parts = explode(':', $public_token);
 		$project_id = $parts[0];

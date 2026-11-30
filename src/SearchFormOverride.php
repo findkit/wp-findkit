@@ -28,7 +28,7 @@ class SearchFormOverride
 				'inline' => true,
 				'globals' => [
 					'FINDKIT_SEARCH_FORM_OVERRIDE' => [
-						'publicToken' => \get_option('findkit_project_id'),
+						'publicToken' => Utils::get_public_token(),
 					],
 				],
 			]

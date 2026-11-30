@@ -39,7 +39,7 @@ class AdminSearch
 			[
 				'globals' => [
 					'FINDKIT_ADMIN_SEARCH' => [
-						'publicToken' => \get_option('findkit_project_id'),
+						'publicToken' => Utils::get_public_token(),
 						'showSettingsLink' => \current_user_can(
 							'manage_options'
 						)

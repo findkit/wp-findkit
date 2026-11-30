@@ -147,7 +147,9 @@ function SearchFilterEditor(props: {
 									{" "}
 									See available tags from the{" "}
 									<a
-										href={`https://hub.findkit.com/p/${props.publicToken}?view=inspect`}
+										href={`https://hub.findkit.com/p/${encodeURIComponent(
+											props.publicToken,
+										)}?view=inspect`}
 										target="_blank"
 									>
 										Findkit Hub

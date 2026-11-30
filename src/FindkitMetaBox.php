@@ -82,6 +82,10 @@ class FindkitMetaBox
 			return;
 		}
 
+		if (!\current_user_can('edit_post', $post_id)) {
+			return;
+		}
+
 		if (!array_key_exists('findkit_superwords', $_POST)) {
 			return;
 		}

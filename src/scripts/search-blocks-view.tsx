@@ -7,6 +7,7 @@ import {
 	SearchParams,
 	css,
 } from "@findkit/ui";
+import { isValidColorSlug, isValidPublicToken } from "./lib/validate";
 
 declare const FINDKIT_SEARCH_BLOCK: {
 	publicToken?: string;
@@ -45,11 +46,15 @@ function parseAttributes(container: HTMLElement): Attributes {
 	const domains = splitByCommaSpaceLine(attrs.domains);
 	const rawTags = splitByCommaSpaceLine(attrs.rawTags);
 
+	// Block attributes are not filtered by WordPress on save so they can
+	// contain anything. Drop the ones that would be unsafe to use.
 	return {
-		publicToken: attrs.publicToken,
+		publicToken: isValidPublicToken(attrs.publicToken)
+			? attrs.publicToken
+			: undefined,
 		instanceId: attrs.instanceId,
 		groupTitle: attrs.groupTitle,
-		colorSlug: attrs.colorSlug,
+		colorSlug: isValidColorSlug(attrs.colorSlug) ? attrs.colorSlug : undefined,
 		categories,
 		tags,
 		postTypes,
@@ -120,6 +125,12 @@ function initUI(
 	if (!publicToken) {
 		throw new Error(
 			"Cannot activate Findkit Search Modal. Public token is not defined in the block settings",
+		);
+	}
+
+	if (!isValidPublicToken(publicToken)) {
+		throw new Error(
+			"Cannot activate Findkit Search Modal. The public token is not valid",
 		);
 	}
 

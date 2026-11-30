@@ -76,9 +76,13 @@ class ApiClient
 		$invoke_url = $this->endpoint . $path;
 
 		if ($this->log_requests) {
+			// Never write the api key to the log
+			$log_args = $args;
+			$log_args['headers']['authorization'] = 'Bearer [redacted]';
+
 			error_log(
 				"Findkit: Api request $method $invoke_url " .
-					print_r($args, true)
+					print_r($log_args, true)
 			);
 		}
 

@@ -71,6 +71,77 @@ class Utils
 	}
 
 	/**
+	 * Check that the value looks like a Findkit public token: the project
+	 * id optionally followed by a region, eg. "p68GxRvaA" or
+	 * "p68GxRvaA:eu-north-1".
+	 *
+	 * The region ends up in the hostname of the search endpoint so it must
+	 * never contain anything that could change the host, such as dots,
+	 * slashes or @-signs.
+	 *
+	 * @param mixed $token
+	 */
+	static function is_valid_public_token($token): bool
+	{
+		if (!is_string($token)) {
+			return false;
+		}
+
+		return preg_match('/\A[A-Za-z0-9_-]+(:[a-z0-9-]+)?\z/', $token) === 1;
+	}
+
+	/**
+	 * Get the site wide public token from the plugin settings. Returns an
+	 * empty string when the token is not set or the stored value is not a
+	 * valid token.
+	 */
+	static function get_public_token(): string
+	{
+		$token = \get_option('findkit_project_id');
+
+		if (!is_string($token)) {
+			return '';
+		}
+
+		$token = trim($token);
+
+		return self::is_valid_public_token($token) ? $token : '';
+	}
+
+	/**
+	 * Remove block attributes that are not safe to pass to the frontend.
+	 *
+	 * Block attributes are not filtered by kses on save so users without
+	 * the unfiltered_html capability can store anything in them.
+	 *
+	 * @param mixed $attributes
+	 */
+	static function sanitize_block_attributes($attributes): array
+	{
+		if (!is_array($attributes)) {
+			return [];
+		}
+
+		if (
+			array_key_exists('publicToken', $attributes) &&
+			!self::is_valid_public_token($attributes['publicToken'])
+		) {
+			unset($attributes['publicToken']);
+		}
+
+		if (
+			array_key_exists('colorSlug', $attributes) &&
+			(!is_string($attributes['colorSlug']) ||
+				preg_match('/\A[A-Za-z0-9_-]+\z/', $attributes['colorSlug']) !==
+					1)
+		) {
+			unset($attributes['colorSlug']);
+		}
+
+		return $attributes;
+	}
+
+	/**
 	 * Register script build using wp-scripts.
 	 *
 	 * @param string $handle

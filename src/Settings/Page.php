@@ -26,6 +26,7 @@ class Page
 				'name' => 'findkit_project_id',
 				'type' => 'input',
 				'default' => '',
+				'sanitize_callback' => [$this, 'sanitize_public_token'],
 				'title' => function () {
 					return __('Findkit Public Token', 'findkit');
 				},
@@ -131,6 +132,35 @@ class Page
 			]);
 
 		\add_action('admin_menu', [$this, '__action_admin_menu']);
+	}
+
+	/**
+	 * Sanitize callback for the findkit_project_id option. Keeps the
+	 * previous value when the new one is not a valid public token.
+	 *
+	 * @param mixed $value
+	 */
+	function sanitize_public_token($value): string
+	{
+		$value = is_string($value) ? trim($value) : '';
+
+		if ($value === '' || Utils::is_valid_public_token($value)) {
+			return $value;
+		}
+
+		// WordPress can call the sanitize callback twice on the first save
+		if (!get_settings_errors('findkit_project_id')) {
+			\add_settings_error(
+				'findkit_project_id',
+				'findkit_project_id_invalid',
+				__(
+					'The Findkit public token is not valid. Copy the token from the Findkit Hub.',
+					'findkit'
+				)
+			);
+		}
+
+		return Utils::get_public_token();
 	}
 
 	function render_apikeys_link_description()

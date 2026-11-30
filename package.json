@@ -25,19 +25,23 @@
 	"author": "",
 	"license": "ISC",
 	"dependencies": {
-		"@findkit/ui": "^1.6.1",
+		"@findkit/ui": "^1.7.2",
 		"@prettier/plugin-php": "^0.19.2",
 		"prettier": "^2.8.0"
 	},
 	"devDependencies": {
 		"@types/react": "^18.2.22",
 		"@types/react-dom": "^18.2.7",
-		"@types/wordpress__block-editor": "^15.0.6",
-		"@types/wordpress__edit-post": "^8.4.2",
 		"@valu/git-tools": "^1.4.0",
-		"@wordpress/blocks": "^15.26.0",
-		"@wordpress/env": "^11.13.0",
-		"@wordpress/scripts": "^34.1.0",
+		"@wordpress/block-editor": "^20.1.0",
+		"@wordpress/blocks": "^17.2.0",
+		"@wordpress/components": "^45.0.0",
+		"@wordpress/core-data": "^9.2.0",
+		"@wordpress/data": "^11.2.0",
+		"@wordpress/editor": "^16.2.0",
+		"@wordpress/env": "^12.2.0",
+		"@wordpress/plugins": "^8.2.0",
+		"@wordpress/scripts": "^34.2.0",
 		"typescript": "^5.2.2"
 	},
 	"volta": {
@@ -45,5 +49,10 @@
 	},
 	"engines": {
 		"node": ">=22.13.0"
+	},
+	"overrides": {
+		"isomorphic-git": "^1.38.6",
+		"qs": "^6.16.1",
+		"serialize-javascript": "^7.1.3"
 	}
 }

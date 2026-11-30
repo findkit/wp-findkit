@@ -42,7 +42,7 @@ interface PaletteColor {
 
 export function useColorPalette(): PaletteColor[] {
 	const [palette] = useSettings("color.palette");
-	return palette ?? [];
+	return Array.isArray(palette) ? (palette as PaletteColor[]) : [];
 }
 
 export function useTaxonomyTerms(termName: string): TaxonomyTerm[] {

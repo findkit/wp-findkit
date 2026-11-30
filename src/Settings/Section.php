@@ -45,7 +45,14 @@ class Section
 		);
 
 		foreach ($this->fields as $field) {
-			\register_setting($this->page, $field['name']);
+			$setting_args = [];
+
+			if (isset($field['sanitize_callback'])) {
+				$setting_args['sanitize_callback'] =
+					$field['sanitize_callback'];
+			}
+
+			\register_setting($this->page, $field['name'], $setting_args);
 
 			$id = esc_attr($this->get_id($field));
 
@@ -113,7 +120,7 @@ class Section
 
 					<textarea
 						style="width: 100%"
-						rows=<?php echo esc_attr($rows); ?>
+						rows="<?php echo esc_attr($rows); ?>"
 						type="text"
 						id="<?php echo esc_attr($this->get_id($field)); ?>"
 						name="<?php echo esc_attr($option); ?>"
