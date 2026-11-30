@@ -1,3 +1,21 @@
+## v1.7.4
+
+2026-11-30
+
+**Security release. Upgrading is recommended for all users.**
+
+This release fixes two cross-site scripting (XSS) vulnerabilities in the Findkit search blocks. Sites where only trusted users can write posts are not affected by them. The release also updates the bundled Findkit UI library to 1.7.2, which fixes a related vulnerability. All earlier versions with the search blocks are affected.
+
+Thanks to [@kta1kri](https://github.com/kta1kri) for finding the issues and reporting them responsibly.
+
+- The search block settings are validated before they are used. (#66) [7b1441f](https://github.com/findkit/wp-findkit/commit/7b1441f) - Lauri Saarni
+- The public token is validated when it is saved in the plugin settings and before it is used. Search is disabled for a token that is not valid until a valid one is saved (#66) [7b1441f](https://github.com/findkit/wp-findkit/commit/7b1441f) - Lauri Saarni
+- The Findkit page settings of a post can only be changed by users who can edit that post (#66) [7b1441f](https://github.com/findkit/wp-findkit/commit/7b1441f) - Lauri Saarni
+- Debug log improvements (#66) [7b1441f](https://github.com/findkit/wp-findkit/commit/7b1441f) - Lauri Saarni
+- Update `@findkit/ui` to 1.7.2. See the [Findkit UI changelog](https://github.com/findkit/findkit/blob/main/packages/ui/CHANGELOG.md) (#66) [bc25882](https://github.com/findkit/wp-findkit/commit/bc25882) - Lauri Saarni
+- Tested up to WordPress 7.2. The plugin now states that it requires PHP 7.4. Repleaces the wrong version number (#66) [8e93e15](https://github.com/findkit/wp-findkit/commit/8e93e15) - Lauri Saarni
+  All changes https://github.com/findkit/wp-findkit/compare/v1.7.3...v1.7.4
+
 ## v1.7.3
 
 2026-11-16
