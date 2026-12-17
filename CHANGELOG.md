@@ -1,3 +1,13 @@
+## v1.7.6
+
+2026-12-17
+
+- Restrict page meta of revisions, internal post types and password protected posts (security fixes) (#68) [6e7b61b](https://github.com/findkit/wp-findkit/commit/6e7b61b) - Lauri Saarni
+
+Thanks to [@kta1kri](https://github.com/kta1kri) for finding the issues and reporting them responsibly.
+
+All changes https://github.com/findkit/wp-findkit/compare/v1.7.5...v1.7.6
+
 ## v1.7.5
 
 2026-12-16
