@@ -1,3 +1,11 @@
+## v1.7.5
+
+2026-12-16
+
+- Update firebase/php-jwt to v7.3.1 It has the security hardening fixes released since v7.0.2: a limit on JWT segments, rejecting non-scalar alg/kid headers and wrong-length ES256/ES384 signatures, and skipping unknown key types before the alg check. [848c56a](https://github.com/findkit/wp-findkit/commit/848c56a) - Lauri Saarni
+
+All changes https://github.com/findkit/wp-findkit/compare/v1.7.4...v1.7.5
+
 ## v1.7.4
 
 2026-11-30
