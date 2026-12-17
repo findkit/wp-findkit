@@ -49,9 +49,16 @@ class PageMeta
 	static function get($object)
 	{
 		$public = true;
+		$password_protected = false;
 
 		if ($object instanceof \WP_Post) {
-			$public = $object->post_status === 'publish';
+			// A password protected post is published but its content is not
+			// public. Check the password itself, not post_password_required():
+			// the result must not depend on the visitor's cookies, the crawler
+			// never has the password.
+			$password_protected = $object->post_password !== '';
+			$public =
+				$object->post_status === 'publish' && !$password_protected;
 		}
 
 		$meta = [
@@ -130,11 +137,13 @@ class PageMeta
 				}
 			}
 
-			$superwords = \get_post_meta(
-				$object->ID,
-				'_findkit_superwords',
-				true
-			);
+			// Superwords and the no highlight content are written into the
+			// head of the public page and indexed. Leave them out for a
+			// password protected post so they are not readable without the
+			// password.
+			$superwords = $password_protected
+				? ''
+				: \get_post_meta($object->ID, '_findkit_superwords', true);
 
 			if ($superwords) {
 				$superwords = trim($superwords);
@@ -149,11 +158,13 @@ class PageMeta
 				}
 			}
 
-			$content_no_highlight = \get_post_meta(
-				$object->ID,
-				'_findkit_content_no_highlight',
-				true
-			);
+			$content_no_highlight = $password_protected
+				? ''
+				: \get_post_meta(
+					$object->ID,
+					'_findkit_content_no_highlight',
+					true
+				);
 
 			if ($content_no_highlight) {
 				$content_no_highlight = trim($content_no_highlight);

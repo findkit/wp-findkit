@@ -145,6 +145,92 @@ $check(
 		($res['title'] ?? '') === 'Findkit abilities smoke test public'
 );
 
+// A password protected post is published but not public: the meta must
+// hide it from search and tag it private.
+$protected_id = wp_insert_post([
+	'post_title' => 'Findkit abilities smoke test protected',
+	'post_status' => 'publish',
+	'post_password' => 'findkit-smoke',
+	'post_content' => 'protected content',
+	'meta_input' => [
+		'_findkit_superwords' => 'protectedsuperword',
+		'_findkit_content_no_highlight' => 'protected no highlight',
+	],
+]);
+
+$res = $page_meta->execute(['post_id' => $protected_id]);
+$check(
+	'password protected post is not shown in search',
+	is_array($res) &&
+		($res['showInSearch'] ?? null) === false &&
+		in_array('private', $res['tags'] ?? [], true) &&
+		!in_array('public', $res['tags'] ?? [], true)
+);
+
+$check(
+	'password protected post meta has no superwords or no highlight content',
+	is_array($res) &&
+		!array_key_exists('superwords', $res) &&
+		!array_key_exists('contentNoHighlight', $res)
+);
+
+$res = $page_meta->execute(['post_id' => $public_id]);
+$check(
+	'public post is shown in search',
+	is_array($res) &&
+		($res['showInSearch'] ?? null) === true &&
+		in_array('public', $res['tags'] ?? [], true)
+);
+
+// Revisions of a published post. read_post on a revision checks the
+// published parent and needs only `read`, so these must be refused
+// explicitly.
+$autosave_id = _wp_put_post_revision(
+	[
+		'ID' => $public_id,
+		'post_title' => 'Findkit smoke unpublished autosave title',
+		'post_content' => 'unpublished autosave content',
+	],
+	true
+);
+
+$revision_id = _wp_put_post_revision([
+	'ID' => $public_id,
+	'post_title' => 'Findkit smoke old revision title',
+	'post_content' => 'old revision content',
+]);
+
+wp_set_current_user($subscriber_id);
+
+$res = $page_meta->execute(['post_id' => $autosave_id]);
+$check(
+	'subscriber cannot read autosave page meta of a published post',
+	is_wp_error($res) && $res->get_error_code() === 'findkit_post_not_found'
+);
+
+$res = $page_meta->execute(['post_id' => $revision_id]);
+$check(
+	'subscriber cannot read revision page meta of a published post',
+	is_wp_error($res) && $res->get_error_code() === 'findkit_post_not_found'
+);
+
+// Published post of a non-public post type with the default
+// capability_type=post. Its read_post needs only `read` too.
+register_post_type('findkit_smoke_int', ['public' => false]);
+
+$internal_id = wp_insert_post([
+	'post_type' => 'findkit_smoke_int',
+	'post_title' => 'Findkit smoke internal post',
+	'post_status' => 'publish',
+	'post_content' => 'internal content',
+]);
+
+$res = $page_meta->execute(['post_id' => $internal_id]);
+$check(
+	'subscriber cannot read page meta of a non-public post type',
+	is_wp_error($res) && $res->get_error_code() === 'findkit_post_not_found'
+);
+
 $check(
 	'subscriber cannot use delete-pages',
 	$delete->check_permissions(['urls' => ['https://example.invalid/a']]) ===
@@ -158,6 +244,19 @@ $check(
 	'admin can read draft page meta',
 	is_array($res) &&
 		($res['title'] ?? '') === 'Findkit abilities smoke test draft'
+);
+
+$res = $page_meta->execute(['post_id' => $autosave_id]);
+$check(
+	'admin can read autosave page meta',
+	is_array($res) &&
+		($res['title'] ?? '') === 'Findkit smoke unpublished autosave title'
+);
+
+$res = $page_meta->execute(['post_id' => $internal_id]);
+$check(
+	'admin can read page meta of a non-public post type',
+	is_array($res) && ($res['title'] ?? '') === 'Findkit smoke internal post'
 );
 
 $check(
@@ -223,6 +322,8 @@ wp_set_current_user(1);
 // Cleanup
 wp_delete_post($draft_id, true);
 wp_delete_post($public_id, true);
+wp_delete_post($internal_id, true);
+wp_delete_post($protected_id, true);
 wp_delete_user($subscriber_id);
 
 if ($failures) {

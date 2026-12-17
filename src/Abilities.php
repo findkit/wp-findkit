@@ -454,22 +454,44 @@ class Abilities
 
 		$post = \get_post((int) $input['post_id']);
 
-		// Non-public posts are visible only to users who can read the
-		// post itself. Use the same error as for missing posts to avoid
-		// leaking which post ids exist.
-		$can_view =
-			$post &&
-			(\is_post_publicly_viewable($post) ||
-				\current_user_can('read_post', $post->ID));
+		// Use the same error for every refusal as for missing posts to
+		// avoid leaking which post ids exist.
+		if (!$post) {
+			return self::post_not_found();
+		}
 
-		if (!$can_view) {
-			return new \WP_Error(
-				'findkit_post_not_found',
-				__('Post not found', 'findkit'),
-				['status' => 404]
-			);
+		if (\is_post_publicly_viewable($post)) {
+			return \findkit_get_page_meta($post);
+		}
+
+		// Non-public posts of a viewable post type (drafts, private
+		// posts) are visible to users who can read the post itself.
+		//
+		// Post types that are not viewable at all (revisions, autosaves,
+		// internal custom post types) need edit_post. read_post is not
+		// enough there: for a revision core checks the parent and asks
+		// only for `read` when the parent is published, and a published
+		// post of a non-public type registered with capability_type=post
+		// needs only `read` too. Core REST refuses both: revisions need
+		// edit_post on the parent (map_meta_cap resolves that for
+		// edit_post) and non-public types have no route.
+		$cap = \is_post_type_viewable($post->post_type)
+			? 'read_post'
+			: 'edit_post';
+
+		if (!\current_user_can($cap, $post->ID)) {
+			return self::post_not_found();
 		}
 
 		return \findkit_get_page_meta($post);
+	}
+
+	private static function post_not_found(): \WP_Error
+	{
+		return new \WP_Error(
+			'findkit_post_not_found',
+			__('Post not found', 'findkit'),
+			['status' => 404]
+		);
 	}
 }
